@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { ChevronDown, Globe2, Menu, X } from "lucide-react";
 import { LanguagePack, LanguageCode } from "../data/corporateData";
 import gciLogo from "../assets/gci-logo-header-transparent.png";
@@ -24,7 +25,7 @@ const LANGUAGE_OPTIONS: { code: LanguageCode; label: string; short: string }[] =
   { code: "ES", label: "Español", short: "ES" }
 ];
 
-// These menu targets are not on the current homepage; from a subpage, open the closest section that is.
+// These menu targets are not on the current homepage, so open the closest section that is.
 const HOME_SECTION_FALLBACK: Record<string, string> = {
   "platform-model": "home",
   markets: "market-path-selector",
@@ -54,17 +55,21 @@ export default function Header({ lang, setLang, page }: HeaderProps) {
   const langQuery = lang === "EN" ? "" : `?lang=${lang.toLowerCase()}`;
   const landHref = `/land-investment${langQuery}`;
 
-  const scrollTo = (id: string) => {
+  const scrollTo = (menuId: string) => {
+    const id = HOME_SECTION_FALLBACK[menuId] ?? menuId;
     // Homepage sections do not exist on subpages, so go back to the homepage first.
     if (page !== "home" && !(page === "land" && id === "inquiry")) {
-      window.location.assign(`/${langQuery}#${HOME_SECTION_FALLBACK[id] ?? id}`);
+      window.location.assign(`/${langQuery}#${id}`);
       return;
     }
+    // The open mobile menu takes up page height, so close it before measuring.
+    flushSync(() => {
+      setOpenMenu(null);
+      setMobileOpen(false);
+    });
     const target = document.getElementById(id);
     if (!target) return;
     window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 88, behavior: "smooth" });
-    setOpenMenu(null);
-    setMobileOpen(false);
   };
 
   const links = [
