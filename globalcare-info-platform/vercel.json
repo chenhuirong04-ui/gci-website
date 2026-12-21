@@ -3,6 +3,10 @@
     {
       "source": "/intelligence/daily",
       "destination": "/"
+    },
+    {
+      "source": "/land-investment",
+      "destination": "/"
     }
   ]
 }
