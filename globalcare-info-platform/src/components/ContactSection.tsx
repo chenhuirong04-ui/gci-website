@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { LanguagePack, LanguageCode } from "../data/corporateData";
-import { ArrowRight, Check, Waypoints } from "lucide-react";
+import { ArrowRight, Waypoints } from "lucide-react";
 
 interface ContactSectionProps {
   lang: LanguageCode;
@@ -99,6 +99,14 @@ const ROUTES: Record<LanguageCode, RouteCopy[]> = {
   ]
 };
 
+// The form only opens a prefilled message; the visitor still has to send it, so never claim it was received.
+const FORM_COPY: Record<LanguageCode, { whatsapp: string; email: string; note: string }> = {
+  EN: { whatsapp: "Continue on WhatsApp", email: "Send by Email", note: "Your details open as a prefilled message. Please press send in WhatsApp or your email app to complete your inquiry." },
+  ZH: { whatsapp: "通过 WhatsApp 发送", email: "通过邮件发送", note: "点击后将打开已填好内容的消息，请在 WhatsApp 或邮件软件中点击发送，询盘才会送达。" },
+  AR: { whatsapp: "المتابعة عبر واتساب", email: "الإرسال بالبريد الإلكتروني", note: "ستُفتح رسالة معبأة ببياناتك. يرجى الضغط على إرسال في واتساب أو تطبيق البريد لإتمام استفسارك." },
+  ES: { whatsapp: "Continuar por WhatsApp", email: "Enviar por correo", note: "Se abrirá un mensaje con sus datos ya completados. Pulse enviar en WhatsApp o en su aplicación de correo para completar la consulta." }
+};
+
 export default function ContactSection({ lang, pack }: ContactSectionProps) {
   const isRtl = lang === "AR";
   const inquiryTypes = INQUIRY_TYPES[lang];
@@ -111,21 +119,21 @@ export default function ContactSection({ lang, pack }: ContactSectionProps) {
     inquiryTypeIndex: 0,
     message: ""
   });
-  const [submitted, setSubmitted] = useState<false | "success" | "error" | "no-endpoint">(false);
-  const [sending, setSending] = useState<boolean>(false);
+  const formCopy = FORM_COPY[lang];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // Always record the inquiry type in English for internal consistency, regardless of the
     // language the visitor filled the form in.
     const inquiryTypeEN = INQUIRY_TYPES.EN[formData.inquiryTypeIndex];
-    const subject = encodeURIComponent(`[GCI Inquiry] ${formData.company} — ${inquiryTypeEN}`);
-    const body = encodeURIComponent(
-      `Name: ${formData.name}\nEmail: ${formData.email}\nCompany: ${formData.company}\nInquiry Type: ${inquiryTypeEN}\n\n${formData.message}`
-    );
-    window.location.href = `mailto:info@globalcareinfo.com?subject=${subject}&body=${body}`;
-    setSubmitted("success");
-    setFormData({ name: "", email: "", company: "", inquiryTypeIndex: 0, message: "" });
+    const details = `Name: ${formData.name}\nEmail: ${formData.email}\nCompany: ${formData.company}\nInquiry Type: ${inquiryTypeEN}\n\n${formData.message}`;
+    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    if (submitter?.value === "email") {
+      const subject = encodeURIComponent(`[GCI Inquiry] ${formData.company} — ${inquiryTypeEN}`);
+      window.location.href = `mailto:info@globalcareinfo.com?subject=${subject}&body=${encodeURIComponent(details)}`;
+    } else {
+      window.open(`https://wa.me/971507188306?text=${encodeURIComponent(`[GCI Inquiry]\n${details}`)}`, "_blank", "noopener");
+    }
   };
 
   return (
@@ -216,126 +224,103 @@ export default function ContactSection({ lang, pack }: ContactSectionProps) {
           
           {/* Left Block: Premium Corporate Form */}
           <div className="lg:col-span-7 bg-[#050a15] rounded-2xl border border-brand-gold-500/10 p-4 md:p-5 flex flex-col justify-between">
-            {submitted === "success" ? (
-              <div className="flex-1 flex flex-col items-center justify-center py-12 text-center select-none animate-in fade-in duration-300">
-                <div className="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 mb-6">
-                  <Check className="w-8 h-8 stroke-[3]" />
-                </div>
-                <h4 className="text-lg font-serif text-brand-gold-100 font-bold mb-3">
-                  {lang === "ZH" ? "商业意向安全送达" : lang === "ES" ? "Consulta enviada de forma segura" : "Inbound Inquiry Transmitted"}
-                </h4>
-                <p className="text-xs text-brand-gold-300/80 max-w-md leading-relaxed">
-                  {pack.contactFormSuccess}
-                </p>
-              </div>
-            ) : submitted === "no-endpoint" || submitted === "error" ? (
-              <div className="flex-1 flex flex-col items-center justify-center py-12 text-center select-none">
-                <div className="w-16 h-16 rounded-full bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-400 mb-6">
-                  <span className="text-2xl">⚠</span>
-                </div>
-                <h4 className="text-base font-serif text-brand-gold-100 font-bold mb-3">
-                  {submitted === "error" ? "Submission Failed" : "Form Not Configured"}
-                </h4>
-                <p className="text-xs text-brand-gold-300/70 max-w-sm leading-relaxed mb-6">
-                  Please contact us directly by email or WhatsApp, or configure the Formspree endpoint.
-                </p>
-                <div className="flex flex-col gap-2 text-xs text-brand-gold-400">
-                  <a href="mailto:info@globalcareinfo.com" className="underline underline-offset-2 hover:text-brand-gold-200">info@globalcareinfo.com</a>
-                  <a href="https://wa.me/971507188306" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-brand-gold-200">WhatsApp +971 50 718 8306</a>
-                </div>
-                <button onClick={() => setSubmitted(false)} className="mt-6 text-xs text-brand-gold-500/60 hover:text-brand-gold-400 underline underline-offset-2 cursor-pointer">
-                  Try again
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-3 text-left">
-                
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Name field */}
-                  <div>
-                    <label className="text-xs font-sans tracking-wide text-brand-gold-300 block mb-2 font-medium">
-                      {pack.contactFormName} *
-                    </label>
-                    <input
-                      required
-                      type="text"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full bg-[#030611] border border-brand-gold-500/12 text-brand-gold-100 px-4 py-3 rounded-xl text-sm tracking-wide focus:outline-none focus:border-brand-gold-400 font-sans"
-                    />
-                  </div>
-
-                  {/* Email field */}
-                  <div>
-                    <label className="text-xs font-sans tracking-wide text-brand-gold-300 block mb-2 font-medium">
-                      {pack.contactFormEmail} *
-                    </label>
-                    <input
-                      required
-                      type="email"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full bg-[#030611] border border-brand-gold-500/12 text-brand-gold-100 px-4 py-3 rounded-xl text-sm tracking-wide focus:outline-none focus:border-brand-gold-400 font-sans"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {/* Company field */}
-                  <div>
-                    <label className="text-xs font-sans tracking-wide text-brand-gold-300 block mb-2 font-medium">
-                      {pack.contactFormCompany} *
-                    </label>
-                    <input
-                      required
-                      type="text"
-                      value={formData.company}
-                      onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                      className="w-full bg-[#030611] border border-brand-gold-500/12 text-brand-gold-100 px-4 py-3 rounded-xl text-sm tracking-wide focus:outline-none focus:border-brand-gold-400 font-sans"
-                    />
-                  </div>
-
-                  {/* Corridor selection field */}
-                  <div>
-                    <label className="text-xs font-sans tracking-wide text-brand-gold-300 block mb-2 font-medium">
-                      {pack.contactFormCorridor}
-                    </label>
-                    <select
-                      value={formData.inquiryTypeIndex}
-                      onChange={(e) => setFormData({ ...formData, inquiryTypeIndex: Number(e.target.value) })}
-                      className="w-full bg-[#030611] border border-brand-gold-500/12 text-brand-gold-100 px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-brand-gold-400 cursor-pointer font-sans"
-                    >
-                      {inquiryTypes.map((option, i) => (
-                        <option key={i} value={i}>{option}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                {/* Message scope field */}
+            <form onSubmit={handleSubmit} className="space-y-3 text-left">
+              
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Name field */}
                 <div>
                   <label className="text-xs font-sans tracking-wide text-brand-gold-300 block mb-2 font-medium">
-                    {pack.contactFormMsg}
+                    {pack.contactFormName} *
                   </label>
-                  <textarea
+                  <input
                     required
-                    rows={3}
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="w-full bg-[#030611] border border-brand-gold-500/12 text-brand-gold-100 p-4 rounded-xl text-sm tracking-wide focus:outline-none focus:border-brand-gold-400 outline-none leading-relaxed font-sans"
+                    type="text"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    className="w-full bg-[#030611] border border-brand-gold-500/12 text-brand-gold-100 px-4 py-3 rounded-xl text-sm tracking-wide focus:outline-none focus:border-brand-gold-400 font-sans"
                   />
                 </div>
 
+                {/* Email field */}
+                <div>
+                  <label className="text-xs font-sans tracking-wide text-brand-gold-300 block mb-2 font-medium">
+                    {pack.contactFormEmail} *
+                  </label>
+                  <input
+                    required
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    className="w-full bg-[#030611] border border-brand-gold-500/12 text-brand-gold-100 px-4 py-3 rounded-xl text-sm tracking-wide focus:outline-none focus:border-brand-gold-400 font-sans"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Company field */}
+                <div>
+                  <label className="text-xs font-sans tracking-wide text-brand-gold-300 block mb-2 font-medium">
+                    {pack.contactFormCompany} *
+                  </label>
+                  <input
+                    required
+                    type="text"
+                    value={formData.company}
+                    onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                    className="w-full bg-[#030611] border border-brand-gold-500/12 text-brand-gold-100 px-4 py-3 rounded-xl text-sm tracking-wide focus:outline-none focus:border-brand-gold-400 font-sans"
+                  />
+                </div>
+
+                {/* Corridor selection field */}
+                <div>
+                  <label className="text-xs font-sans tracking-wide text-brand-gold-300 block mb-2 font-medium">
+                    {pack.contactFormCorridor}
+                  </label>
+                  <select
+                    value={formData.inquiryTypeIndex}
+                    onChange={(e) => setFormData({ ...formData, inquiryTypeIndex: Number(e.target.value) })}
+                    className="w-full bg-[#030611] border border-brand-gold-500/12 text-brand-gold-100 px-4 py-3 rounded-xl text-sm focus:outline-none focus:border-brand-gold-400 cursor-pointer font-sans"
+                  >
+                    {inquiryTypes.map((option, i) => (
+                      <option key={i} value={i}>{option}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Message scope field */}
+              <div>
+                <label className="text-xs font-sans tracking-wide text-brand-gold-300 block mb-2 font-medium">
+                  {pack.contactFormMsg}
+                </label>
+                <textarea
+                  required
+                  rows={3}
+                  value={formData.message}
+                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  className="w-full bg-[#030611] border border-brand-gold-500/12 text-brand-gold-100 p-4 rounded-xl text-sm tracking-wide focus:outline-none focus:border-brand-gold-400 outline-none leading-relaxed font-sans"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="submit"
-                  disabled={sending}
-                  className="w-full bg-gradient-to-r from-brand-gold-500 to-brand-gold-600 hover:from-brand-gold-400 hover:to-brand-gold-500 disabled:opacity-50 text-[#030611] text-sm font-sans font-bold py-3.5 rounded-xl transition-all shadow-md shadow-brand-gold-500/15 cursor-pointer active:scale-98"
+                  value="whatsapp"
+                  className="w-full bg-gradient-to-r from-brand-gold-500 to-brand-gold-600 hover:from-brand-gold-400 hover:to-brand-gold-500 text-[#030611] text-sm font-sans font-bold py-3.5 rounded-xl transition-all shadow-md shadow-brand-gold-500/15 cursor-pointer active:scale-98"
                 >
-                  {sending ? (lang === "ZH" ? "正在传输至迪拜总部..." : lang === "ES" ? "ENVIANDO A DUBÁI..." : "TRANSMITTING TO DUBAI HQ...") : pack.contactFormSubmit}
+                  {formCopy.whatsapp}
                 </button>
+                <button
+                  type="submit"
+                  value="email"
+                  className="w-full bg-[#090f20]/90 hover:bg-[#0c152e] border border-brand-gold-500/30 text-brand-gold-100 text-sm font-sans font-semibold py-3.5 rounded-xl transition-all cursor-pointer active:scale-98"
+                >
+                  {formCopy.email}
+                </button>
+              </div>
+              <p className={`text-xs leading-relaxed text-brand-gold-200/70 ${isRtl ? "text-right" : ""}`}>{formCopy.note}</p>
 
-              </form>
-            )}
+            </form>
           </div>
 
           {/* Right Block: Instant Connection Slots (WhatsApp, Email & Phone) */}

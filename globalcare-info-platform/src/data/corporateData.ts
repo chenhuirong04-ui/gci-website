@@ -101,7 +101,6 @@ export interface LanguagePack {
   contactFormCorridor: string;
   contactFormMsg: string;
   contactFormSubmit: string;
-  contactFormSuccess: string;
   contactWhatsApp: string;
   contactEmailUs: string;
   contactCallUs: string;
@@ -236,7 +235,6 @@ const BASE_LANGUAGES: Record<Exclude<LanguageCode, "ES">, LanguagePack> = {
     contactFormCorridor: "Inquiry Type",
     contactFormMsg: "Tell Us What You Need",
     contactFormSubmit: "Talk to GCI",
-    contactFormSuccess: "Thank you. Your corporate inquiry has been safely received. Our Dubai headquarters will respond within 12 hours.",
     contactWhatsApp: "WhatsApp Live Chat",
     contactEmailUs: "Official Email Inquiry",
     contactCallUs: "Dubai HQ Phone Call",
@@ -367,7 +365,6 @@ const BASE_LANGUAGES: Record<Exclude<LanguageCode, "ES">, LanguagePack> = {
     contactFormCorridor: "咨询类型",
     contactFormMsg: "请告诉我们您的需求",
     contactFormSubmit: "联系 GCI",
-    contactFormSuccess: "您的意向书已成功提呈！GCI 驻迪拜合伙人及沙特项目负责人将在12个工作小时内直接与您联系。",
     contactWhatsApp: "WhatsApp 在岸直连",
     contactEmailUs: "咨询邮箱 (Email)",
     contactCallUs: "迪拜总部电话 (Dubai HQ)",
@@ -498,7 +495,6 @@ const BASE_LANGUAGES: Record<Exclude<LanguageCode, "ES">, LanguagePack> = {
     contactFormCorridor: "نوع الاستفسار",
     contactFormMsg: "أخبرنا بما تحتاجه",
     contactFormSubmit: "تحدث مع GCI",
-    contactFormSuccess: "تم الاستلام بنجاح. تواصلك مأخوذ بالاعتبار وسنراجع التوافق مع أحد مستشارينا الميدانيين والرد في غضون 12 ساعة كحد أقصى.",
     contactWhatsApp: "محادثة مباشرة واتساب",
     contactEmailUs: "البريد الرسمي للمعاملات",
     contactCallUs: "هاتف المقر الرئيسي دبي",
@@ -543,7 +539,6 @@ export const LANGUAGES: Record<LanguageCode, LanguagePack> = {
     contactFormCorridor: "Tipo de consulta",
     contactFormMsg: "Cuéntenos qué necesita",
     contactFormSubmit: "Hablar con GCI",
-    contactFormSuccess: "Gracias. Hemos recibido su consulta y nuestro equipo de Dubái responderá en un plazo de 12 horas.",
     contactWhatsApp: "Chat por WhatsApp",
     contactEmailUs: "Consulta por correo",
     contactCallUs: "Llamar a Dubái",
