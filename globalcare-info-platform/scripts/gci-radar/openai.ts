@@ -2,7 +2,7 @@ import type { GeneratedBatch, RadarCandidate, RecentRadarContext } from "./types
 import type { RadarSearchDefinition } from "./sources";
 
 const OPENAI_URL = "https://api.openai.com/v1/responses";
-const OPENAI_MODEL = "gpt-5-mini";
+const OPENAI_MODEL = "gpt-6.1-terra";
 const TIMEOUT_MS = 70_000;
 const MAX_ATTEMPTS = 2;
 
