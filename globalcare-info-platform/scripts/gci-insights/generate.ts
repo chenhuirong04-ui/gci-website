@@ -36,7 +36,7 @@ import "dotenv/config";
 import * as supabase from "./supabase";
 
 const OPENAI_URL = "https://api.openai.com/v1/responses";
-const OPENAI_MODEL = "gpt-5-mini";
+const OPENAI_MODEL = "gpt-6.1-terra";
 const OPENAI_MAX_OUTPUT_TOKENS = 4000; // single insight per call now, not a 3-item batch
 const OPENAI_TIMEOUT_MS = 55_000;
 const MAX_ATTEMPTS = 3; // per market: 1 initial + 2 retries (transient failures only), no more
